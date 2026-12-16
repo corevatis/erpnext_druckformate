@@ -55,6 +55,21 @@ class TestGruppiere(unittest.TestCase):
 		)
 		self.assertEqual([p["in_summe"] for p in gruppe["positionen"]], [True, False, False, False])
 
+	def test_titel_gliedern_statt_raum(self):
+		"""Angebotspakete: Titel (``cv_abschnitt``) sind die Gruppen, der Raum steht an der Position."""
+		items = [
+			{**pos("A", 10, "Keller 1", "Außenwand"), "cv_abschnitt": "Vorarbeiten"},
+			{**pos("B", 20, "Keller 1"), "cv_abschnitt": "Innenabdichtung"},
+			{**pos("C", 5, "Keller 2"), "cv_abschnitt": "Vorarbeiten"},
+			pos("D", 1),
+		]
+		gruppen = ac.gruppiere(items)
+		self.assertEqual(
+			[(g["nr"], g["titel"], g["summe"]) for g in gruppen],
+			[("1", "Vorarbeiten", 15), ("2", "Innenabdichtung", 20), ("3", ac.GRUPPE_OHNE_ANGABE, 1)],
+		)
+		self.assertEqual([p["raum"] for p in gruppen[0]["positionen"]], ["Keller 1", "Keller 2"])
+
 	def test_summe_gerundet_und_robust(self):
 		gruppe = ac.gruppiere([pos("A", 0.1), pos("B", 0.2), pos("C", None), pos("D", "x")])[0]
 		self.assertEqual(gruppe["summe"], 0.3)
