@@ -10,7 +10,7 @@ gelesen: ohne die App druckt das Format wie ein gewöhnliches Angebot (eine Grup
 
 - Quotation: ``cv_titel``, ``cv_objekt`` (Link Objekt aus ``corevatis``), ``cv_vorbemerkung``
   (Text Editor), ``cv_garantiehinweis`` (Small Text)
-- Quotation Item: ``cv_raum``, ``cv_bauteil`` (Gruppe), ``cv_eventualposition``,
+- Quotation Item: ``cv_abschnitt`` (Titel) oder ``cv_raum``, ``cv_bauteil`` (Gruppe), ``cv_eventualposition``,
   ``cv_alternativposition`` (Kennzeichnung)
 
 Material und Lohn (Handwerker#105, ``corevatis_erpnext``): je Position ``cv_materialanteil`` und
@@ -149,13 +149,20 @@ def gruppiere(items) -> list[dict]:
 	gibt es genau eine Gruppe ohne Titel und die Nummern ``1, 2, 3 …``. Positionen ohne
 	Angabe landen, sobald andere gruppiert sind, in „Allgemeine Leistungen“.
 
+	Trägt eine Position einen Titel (``cv_abschnitt``, Angebotspakete), gliedern die Titel das ganze
+	Angebot statt Raum und Bauteil; der Raum steht dann an der Position (``raum``).
+
 	Rückgabe je Gruppe: ``nr``, ``titel``, ``positionen`` (je ``nr``, ``row``, ``art``,
 	``in_summe``) und ``summe`` (Summe ``amount`` der Positionen in der Summe).
 	"""
 	reihenfolge: list[tuple[str, str]] = []
 	zeilen: dict[tuple[str, str], list] = {}
+	mit_titeln = any(_text(row.get("cv_abschnitt")) for row in items or [])
 	for row in items or []:
-		key = (_text(row.get("cv_raum")), _text(row.get("cv_bauteil")))
+		if mit_titeln:
+			key = (_text(row.get("cv_abschnitt")), "")
+		else:
+			key = (_text(row.get("cv_raum")), _text(row.get("cv_bauteil")))
 		if key not in zeilen:
 			reihenfolge.append(key)
 			zeilen[key] = []
@@ -176,6 +183,7 @@ def gruppiere(items) -> list[dict]:
 					"row": row,
 					"art": art,
 					"in_summe": art is None,
+					"raum": _text(row.get("cv_raum")) if mit_titeln else "",
 				}
 			)
 		gruppen.append(

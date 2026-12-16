@@ -167,6 +167,7 @@
                     <td>
                         {%- if erste %}<span class="gruppe-titel">{{ g.titel | e }}</span><br>{% endif -%}
                         <b>{{ (n.item_name or n.item_code or "") | e }}</b>
+                        {%- if p.raum %}<br><i>{{ p.raum | e }}</i>{% endif %}
                         {%- if p.art %}<br><span class="positionsart">{{ p.art }} – nicht in der Angebotssumme enthalten</span>{% endif %}
                         <span class="position-text">
                         {%- if p.langtext %}
